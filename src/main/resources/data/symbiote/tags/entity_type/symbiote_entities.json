@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "symbiote:infected_zombie",
+    "symbiote:wild_host",
+    "symbiote:navigator",
+    "symbiote:tendril_fx"
+  ]
+}

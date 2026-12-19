@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "symbiote:biomass",
+          "conditions": [ { "type": "minecraft:random_chance", "chance": 0.6 } ] }
+      ]
+    }
+  ]
+}

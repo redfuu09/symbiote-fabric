@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "symbiote:dormant_sample"
+    },
+    "title": {
+      "translate": "advancement.symbiote.root"
+    },
+    "description": {
+      "translate": "advancement.symbiote.root.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "background": "minecraft:block/black_concrete"
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

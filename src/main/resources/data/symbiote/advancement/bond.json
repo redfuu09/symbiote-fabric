@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "symbiote:dormant_sample"
+    },
+    "title": {
+      "translate": "advancement.symbiote.bond"
+    },
+    "description": {
+      "translate": "advancement.symbiote.bond.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "symbiote:root"
+}

@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "symbiote:biomass"
+    },
+    "title": {
+      "translate": "advancement.symbiote.stage_1"
+    },
+    "description": {
+      "translate": "advancement.symbiote.stage_1.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "trigger": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "symbiote:bond"
+}

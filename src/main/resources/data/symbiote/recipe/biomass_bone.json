@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "symbiote:biomass",
+    "symbiote:biomass",
+    "minecraft:bone"
+  ],
+  "result": {
+    "count": 2,
+    "id": "symbiote:biomass"
+  }
+}

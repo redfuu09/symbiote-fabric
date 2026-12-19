@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "B B",
+    "BBB"
+  ],
+  "key": {
+    "B": "symbiote:biomass"
+  },
+  "result": {
+    "count": 1,
+    "id": "symbiote:tendril_block"
+  }
+}
