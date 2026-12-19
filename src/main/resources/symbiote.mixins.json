@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.redfu.symbiote.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "PlayerMixin",
+    "FoodPropertiesMixin",
+    "FoodDataMixin",
+    "LivingEntityMixin"
+  ],
+  "client": [
+    "FirstPersonHandMixin",
+    "PlayerModelMixin",
+    "WingsLayerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

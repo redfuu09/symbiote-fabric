@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "strain=0": {
+      "model": "symbiote:block/dormant_sample_shadow"
+    },
+    "strain=1": {
+      "model": "symbiote:block/dormant_sample_guardian"
+    },
+    "strain=2": {
+      "model": "symbiote:block/dormant_sample_predator"
+    },
+    "strain=3": {
+      "model": "symbiote:block/dormant_sample_royal"
+    },
+    "strain=4": {
+      "model": "symbiote:block/dormant_sample_sculk"
+    },
+    "strain=5": {
+      "model": "symbiote:block/dormant_sample_black"
+    }
+  }
+}
