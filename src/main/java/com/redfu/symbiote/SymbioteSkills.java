@@ -412,6 +412,48 @@ public final class SymbioteSkills {
                     + (bits[tool] == '1' ? "ligado" : "desligado") + ".");
             return;
         }
+        // fabric.99: ON/OFF da fileira inteira num clique (pedido do
+        // Davi: Fire Aspect tinha 5 selos p/ desligar um por um).
+        // Se algum no comprado da ramificacao esta ligado, desliga
+        // todos; se todos comprados estao desligados, liga todos.
+        // ON/OFF individual continua existindo no selo de cada no.
+        if (action.startsWith("skill:branch:")) {
+            int branch;
+            try {
+                branch = Integer.parseInt(
+                        action.substring("skill:branch:".length()));
+            } catch (NumberFormatException e) { return; }
+            boolean anyBought = false, anyOn = false;
+            String branchName = null;
+            for (int i = 0; i < NODES.size(); i++) {
+                Node n = NODES.get(i);
+                if (n.branch() != branch || n.capstone()) continue;
+                branchName = n.branchName();
+                if (bought(s.skillLevels, i)) {
+                    anyBought = true;
+                    if (toggleOf(s.skillToggles, i)) anyOn = true;
+                }
+            }
+            if (!anyBought) {
+                msg(p, "§cCompra uma skill da fileira antes de ligar/desligar.");
+                return;
+            }
+            boolean on = !anyOn;
+            String firstId = null;
+            for (int i = 0; i < NODES.size(); i++) {
+                Node n = NODES.get(i);
+                if (n.branch() != branch || n.capstone()) continue;
+                if (bought(s.skillLevels, i)) {
+                    s.skillToggles = withBit(s.skillToggles, i, on);
+                    if (firstId == null) firstId = n.id();
+                }
+            }
+            if (on && firstId != null) excludeConflict(s, firstId);
+            set(p, s); SymbioteWeapons.reconcile(p); syncNow(p, s);
+            msg(p, "§5Fileira " + branchName + " §7"
+                    + (on ? "ligada" : "desligada") + " inteira.");
+            return;
+        }
         boolean unlock = action.startsWith("skill:unlock:");
         boolean toggle = action.startsWith("skill:toggle:");
         if (!unlock && !toggle) return;

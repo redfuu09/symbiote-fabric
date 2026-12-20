@@ -1911,3 +1911,17 @@
 - Alias em português: `/symbiote essencia add 10000`.
 - Exige vínculo ativo; salva e sincroniza na hora (menu X atualiza).
 - `/symbiote help` agora lista o comando.
+
+## fabric.99 — 2026-12-20 (parcial, compilada; instalação aguardando jogo fechado)
+
+- **Jar:** `symbiote-1.1.3-fabric.99.jar`, 2.509.910 bytes,
+  SHA-256 `ca0aecc59514541db4664398cd5edb85a9f8584df33ae6272979723190c54f3d`
+- **Mudança:** botão ON/OFF por fileira/ramificação na skill tree
+  (pílula "Chama ON/OFF" acima do 1º nó): 1 clique liga/desliga
+  todos os níveis comprados da fileira (ex.: Aspecto Flamejante
+  inteiro), mantendo o ON/OFF individual de cada nó. Servidor
+  valida (`skill:branch:<id>`), conflitos Toque Suave×Fortuna e
+  Flagelo×Perdição respeitados ao religar.
+- Intocados: HUD de fome v004, corações comprimidos, rodinha,
+  clique esquerdo único no menu X.
+- Estado: parcial, não testada em jogo, funcionário pendente.

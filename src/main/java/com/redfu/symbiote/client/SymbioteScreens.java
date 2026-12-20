@@ -947,6 +947,38 @@ public final class SymbioteScreens {
                     (int) Math.round(c[1]) + nodeRadius(idx) + 3, 24, 11};
         }
 
+        // fabric.99: botao ON/OFF da fileira inteira (pedido do Davi:
+        // desligar Fire Aspect exigia 5 cliques, um por nivel). Pilula
+        // acima do primeiro no da ramificacao, no lugar do rotulo
+        // solto: "Chama ON"/"Chama OFF", esquerdo alterna TODOS os
+        // nos comprados da fileira. Selo individual continua igual.
+        // Estado: -1 nada comprado, 0 tudo OFF, 1 algo ON.
+        private int branchState(SymbioteUiState s, int branch) {
+            boolean anyBought = false;
+            for (int i = 0; i < SymbioteSkills.NODES.size(); i++) {
+                var n = SymbioteSkills.NODES.get(i);
+                if (n.branch() != branch || n.capstone()) continue;
+                if (SymbioteSkills.bought(s.skillLevels, i)) {
+                    anyBought = true;
+                    if (SymbioteSkills.toggleOf(s.skillToggles, i)) return 1;
+                }
+            }
+            return anyBought ? 0 : -1;
+        }
+
+        private String branchPillText(SymbioteUiState s, int idx) {
+            var node = SymbioteSkills.NODES.get(idx);
+            return node.branchName()
+                    + (branchState(s, node.branch()) == 1 ? " ON" : " OFF");
+        }
+
+        private int[] branchPillRect(SymbioteUiState s, int idx) {
+            double[] c = nodeCenter(idx);
+            int w = font.width(branchPillText(s, idx)) + 10;
+            return new int[]{(int) Math.round(c[0]) - w / 2,
+                    (int) Math.round(c[1]) - nodeRadius(idx) - 16, w, 12};
+        }
+
         /** Ramificacoes fechadas da arvore (espelho local: o metodo
          *  do servidor e package-private, cliente nao alcanca). */
         private int branchesComplete(String levels, int tree) {
@@ -1213,10 +1245,28 @@ public final class SymbioteScreens {
                     g.centeredText(font, "" + node.level(), bx, by - 4, 0xFFFFFFFF);
                 }
                 if (node.prereq() == null && z >= 0.55) {
-                    String label = node.capstone() ? "FINAL" : node.branchName();
-                    if (cy - r - 13 > vp[1])
-                        g.centeredText(font, label, cx, cy - r - 13,
-                                node.capstone() ? 0xFFFFD54F : 0xFF8A93A8);
+                    if (node.capstone()) {
+                        if (cy - r - 13 > vp[1])
+                            g.centeredText(font, "FINAL", cx, cy - r - 13,
+                                    0xFFFFD54F);
+                    } else if (branchState(s, node.branch()) >= 0) {
+                        // fabric.99: pilula clicavel da fileira inteira
+                        int[] pr = branchPillRect(s, i);
+                        if (pr[1] > vp[1]) {
+                            boolean on = branchState(s, node.branch()) == 1;
+                            boolean hoverPill = inRect(mouseLocalX, mouseLocalY, pr);
+                            g.fill(pr[0], pr[1], pr[0] + pr[2], pr[1] + pr[3],
+                                    on ? (hoverPill ? 0xFF2E7D32 : 0xFF1B4D22)
+                                            : (hoverPill ? 0xFF6D2424 : 0xFF4D1B1B));
+                            g.outline(pr[0], pr[1], pr[2], pr[3],
+                                    on ? 0xFF7DFF9A : 0xFFFF5252);
+                            g.centeredText(font, branchPillText(s, i),
+                                    pr[0] + pr[2] / 2, pr[1] + 2, 0xFFFFFFFF);
+                        }
+                    } else if (cy - r - 13 > vp[1]) {
+                        g.centeredText(font, node.branchName(), cx, cy - r - 13,
+                                0xFF8A93A8);
+                    }
                 }
                 if (info.bought()) { // selo ON/OFF clicavel embaixo
                     int[] sr = seloRect(i);
@@ -1344,6 +1394,10 @@ public final class SymbioteScreens {
                 lines.add(new String[]{"Clique esquerdo no selo "
                         + (info.on() ? "ON" : "OFF") + " p/ "
                         + (info.on() ? "desligar" : "ligar") + " só ela", "gray"});
+                if (!node.capstone())
+                    lines.add(new String[]{"Pilula " + node.branchName()
+                            + " ON/OFF acima do 1º nó: fileira inteira",
+                            "gray"});
             } else {
                 lines.add(new String[]{"Custo: " + info.cost()
                         + " de essência (livre: " + s.essence + ")",
@@ -1451,6 +1505,17 @@ public final class SymbioteScreens {
                 dragDist = 0;
                 pendingAction = null;
                 SymbioteUiState s = state();
+                // fabric.99: pilula da fileira antes dos selos/nos
+                for (int i = 0; i < SymbioteSkills.NODES.size(); i++) {
+                    var node = SymbioteSkills.NODES.get(i);
+                    if (node.tree() != skillTree || node.capstone()
+                            || node.prereq() != null) continue;
+                    if (branchState(s, node.branch()) >= 0
+                            && inRect(lx, ly, branchPillRect(s, i))) {
+                        pendingAction = "skill:branch:" + node.branch();
+                        return true;
+                    }
+                }
                 for (int i = 0; i < SymbioteSkills.NODES.size(); i++) {
                     var node = SymbioteSkills.NODES.get(i);
                     if (node.tree() != skillTree) continue;
