@@ -1,4 +1,14 @@
-# CHANGELOG — Symbiote (Simbionte Preto) fabric.1–fabric.98
+# CHANGELOG — Symbiote
+
+## fabric.100 — 2026-12-20 (parcial, não instalada: jogo aberto)
+- Pedra do meteoro quebrada dropa item novo `meteor_stone` com textura 2D pixel art própria (pedra escura com olho piscando), não a skin da cápsula; colocar de volta restaura a pedra.
+- Meteoro cai sempre na direção que o jogador olha, a 45–70 blocos visíveis, com rastro de fogo/fumaça/lava; impacto explode destruindo o chão + cratera.
+- Raridade com pity: chance cresce com o tempo sem simbionte, garantia em 2,5h de jogo, 1 caindo por vez; worldgen 1/350 → 1/1500 chunks.
+- Teste: `/symbiote meteor`.
+
+## fabric.99 — 2026-12-20 (parcial)
+- ON/OFF por fileira na skill tree.
+
 
 > Gerado em 2026-12-19 por inventário recursivo de `~/workspace/mods/symbiote-fabric`.
 > **Não publicado** — arquivo local de preparação para GitHub, aguardando decisão do Davi.

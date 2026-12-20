@@ -60,7 +60,7 @@ public class SymbioteMod implements ModInitializer {
     public static EntityType<SymbioteEntities.InfectedZombieEntity> INFECTED_ZOMBIE;
     public static EntityType<SymbioteEntities.WildHostEntity> WILD_HOST;
     public static EntityType<SymbioteEntities.NavigatorEntity> NAVIGATOR;
-    public static Item DORMANT_ITEM, COCOON_ITEM, TENDRIL_ITEM, BIOMASS, CAPSULE_ITEM;
+    public static Item DORMANT_ITEM, COCOON_ITEM, TENDRIL_ITEM, BIOMASS, CAPSULE_ITEM, METEOR_STONE_ITEM;
     public static Item BLACK_SWORD, BLACK_PAXEL, BLACK_MACE, BLACK_SHIELD, BLACK_BOW, BLACK_ELYTRA; // fabric.76/77 armas pretas
     static final Map<BlockPos, Long> TEMP_WALLS = new HashMap<>();
     static long tickCounter;
@@ -76,7 +76,7 @@ public class SymbioteMod implements ModInitializer {
     record Grapple(Vec3 anchor, int entityId, long until) {}
     static final Map<UUID, Grapple> GRAPPLES = new HashMap<>();
     // fabric.17: próximo meteoro agendado por jogador sem vínculo
-    private static final Map<UUID, Long> NEXT_METEOR = new HashMap<>();
+    private static final Map<UUID, Long> METEOR_SINCE = new HashMap<>();
     private static final Map<UUID, Long> LAST_METEOR_MSG = new HashMap<>();
 
     static SymbioteState get(Player p) {
@@ -449,15 +449,19 @@ public class SymbioteMod implements ModInitializer {
         spawnTendrils(p, s, null, null, TendrilFxEntity.MODE_BURST);
     }
 
-    /** Meteoro caindo a 100–200 blocos (ou distância pedida), não na cara. */
+    /** fabric.100 (Davi): meteoro SEMPRE na direcao que o jogador
+     *  olha, a distancia visivel (35-70), pra ver cair com rastro.
+     *  Antes: angulo aleatorio a 100-200, caia fora da vista. */
     static void spawnMeteor(ServerPlayer p, int distance) {
         if (!(p.level() instanceof ServerLevel lvl)) return;
-        double ang = p.getRandom().nextDouble() * Math.PI * 2;
-        double tx = p.getX() + Math.cos(ang) * distance;
-        double tz = p.getZ() + Math.sin(ang) * distance;
+        Vec3 look = p.getLookAngle();
+        double len = Math.sqrt(look.x * look.x + look.z * look.z);
+        double lx = len < 0.01 ? 0 : look.x / len, lz = len < 0.01 ? 1 : look.z / len;
+        int dist = Math.max(35, Math.min(70, distance));
+        double tx = p.getX() + lx * dist, tz = p.getZ() + lz * dist;
         MeteorCapsuleEntity meteor = new MeteorCapsuleEntity(METEOR_CAPSULE, lvl);
-        meteor.setPos(tx - Math.cos(ang) * 18, p.getY() + 55, tz - Math.sin(ang) * 18);
-        meteor.setup(strainFor(p), new Vec3(Math.cos(ang) * 0.55, -0.9, Math.sin(ang) * 0.55));
+        meteor.setPos(tx - lx * 24, p.getY() + 48, tz - lz * 24);
+        meteor.setup(strainFor(p), new Vec3(lx * 0.65, -0.55, lz * 0.65));
         lvl.addFreshEntity(meteor);
         // fabric.81: anuncio do meteoro no maximo 1x a cada 2h (log overnight
         // mostrou spam a cada ~30min com jogador AFK sem vinculo).
@@ -472,13 +476,22 @@ public class SymbioteMod implements ModInitializer {
     static void meteorTick(ServerPlayer p) {
         if (!SymbioteConfig.INSTANCE.worldgenEnabled || p.isSpectator()) return;
         SymbioteState s = get(p);
-        if (s.bonded()) { NEXT_METEOR.remove(p.getUUID()); return; }
+        if (s.bonded()) { METEOR_SINCE.remove(p.getUUID()); return; }
         if (!p.level().dimension().identifier().toString().contains("overworld")) return;
-        long next = NEXT_METEOR.computeIfAbsent(p.getUUID(),
-                id -> tickCounter + 2400 + p.getRandom().nextInt(4800));
-        if (tickCounter >= next) {
-            NEXT_METEOR.put(p.getUUID(), tickCounter + 24000 + p.getRandom().nextInt(24000));
-            spawnMeteor(p, 100 + p.getRandom().nextInt(101));
+        // fabric.100 (Davi): raro mas nao demais, chegar antes do
+        // netherite. Pity: chance cresce com o tempo sem simbionte,
+        // garantia em 2,5h de jogo; 1 caindo por vez (raio 512).
+        // Checagem a cada 10s: p sobe de 0,2% ate 2,2% por checagem.
+        if (p.level() instanceof ServerLevel lvl && !lvl.getEntitiesOfClass(
+                MeteorCapsuleEntity.class, p.getBoundingBox().inflate(512),
+                e -> true).isEmpty()) return;
+        long since = METEOR_SINCE.computeIfAbsent(p.getUUID(), id -> tickCounter);
+        long elapsed = tickCounter - since;
+        if (elapsed < 3600) return; // 3min de graca no inicio
+        double chance = 0.002 + Math.min(1.0, elapsed / 180000.0) * 0.02;
+        if (elapsed >= 180000 || p.getRandom().nextDouble() < chance) {
+            METEOR_SINCE.put(p.getUUID(), tickCounter); // recomeca o pity
+            spawnMeteor(p, 45 + p.getRandom().nextInt(26));
         }
     }
 

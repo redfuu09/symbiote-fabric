@@ -136,6 +136,11 @@ final class SymbioteRegistries {
                 new BlockItem(TENDRIL_BLOCK, new Item.Properties().setId(itemKey("tendril_block")).rarity(Rarity.RARE)));
         CAPSULE_ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey("symbiote_capsule"),
                 new BlockItem(CAPSULE, new Item.Properties().setId(itemKey("symbiote_capsule")).rarity(Rarity.EPIC)));
+        // fabric.100 (Davi): pedra do meteoro quebrada vira item com
+        // textura 2D pixel art propria (pedra escura com olho),
+        // nao a skin da capsula. Mesmo bloco ao colocar de volta.
+        METEOR_STONE_ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey("meteor_stone"),
+                new BlockItem(CAPSULE, new Item.Properties().setId(itemKey("meteor_stone")).rarity(Rarity.EPIC)));
         BIOMASS = Registry.register(BuiltInRegistries.ITEM, itemKey("biomass"),
                 new SymbioteBlocks.BiomassItem(new Item.Properties().setId(itemKey("biomass")).rarity(Rarity.UNCOMMON)));
         // fabric.76: armas pretas como item vanilla na mao (forma do
@@ -164,7 +169,7 @@ final class SymbioteRegistries {
                         .icon(() -> new ItemStack(DORMANT_ITEM))
                         .build());
         CreativeModeTabEvents.modifyOutputEvent(tabKey).register(out -> {
-            out.accept(DORMANT_ITEM); out.accept(CAPSULE_ITEM); out.accept(BIOMASS);
+            out.accept(DORMANT_ITEM); out.accept(CAPSULE_ITEM); out.accept(METEOR_STONE_ITEM); out.accept(BIOMASS);
             out.accept(COCOON_ITEM); out.accept(TENDRIL_ITEM);
         });
     }

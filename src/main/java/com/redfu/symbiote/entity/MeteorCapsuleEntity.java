@@ -53,15 +53,21 @@ public class MeteorCapsuleEntity extends Entity {
         this.setDeltaMovement(dm.x * 0.995, Math.max(-1.6, dm.y - 0.045), dm.z * 0.995);
         this.move(net.minecraft.world.entity.MoverType.SELF, this.getDeltaMovement());
         if (this.level() instanceof ServerLevel lvl) {
-            lvl.sendParticles(ParticleTypes.FLAME, getX(), getY() + 0.4, getZ(),
-                    14, 0.35, 0.35, 0.35, 0.02);
-            lvl.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.6, getZ(),
-                    8, 0.3, 0.3, 0.3, 0.01);
+            // fabric.100 (Davi): rastro de fogo visivel de longe --
+            // particulas interpoladas ao longo do caminho do tick.
+            Vec3 v = this.getDeltaMovement();
+            for (int i = 0; i < 4; i++) {
+                double f = i / 4.0;
+                double px = getX() - v.x * f, py = getY() + 0.4 - v.y * f, pz = getZ() - v.z * f;
+                lvl.sendParticles(ParticleTypes.FLAME, px, py, pz, 10, 0.4, 0.4, 0.4, 0.03);
+                lvl.sendParticles(ParticleTypes.LARGE_SMOKE, px, py + 0.3, pz, 4, 0.35, 0.35, 0.35, 0.01);
+                lvl.sendParticles(ParticleTypes.LAVA, px, py, pz, 2, 0.3, 0.3, 0.3, 0.0);
+            }
             lvl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 0.2, getZ(),
-                    5, 0.25, 0.25, 0.25, 0.01);
-            if (this.tickCount % 8 == 0)
+                    8, 0.3, 0.3, 0.3, 0.01);
+            if (this.tickCount % 6 == 0)
                 lvl.playSound(null, blockPosition(), SoundEvents.FIRE_AMBIENT,
-                        SoundSource.BLOCKS, 1.2f, 0.6f);
+                        SoundSource.BLOCKS, 2.5f, 0.55f);
             boolean hitGround = this.onGround() || this.horizontalCollision
                     || !lvl.getBlockState(blockPosition().below()).isAir()
                     && this.getDeltaMovement().y < 0 && getY() - Math.floor(getY()) < 0.4;
@@ -73,13 +79,16 @@ public class MeteorCapsuleEntity extends Entity {
 
     private void land(ServerLevel lvl) {
         BlockPos center = blockPosition();
+        // fabric.100: impacto destroi o chao de verdade (explosao
+        // BLOCK antes da cratera/pedra, pra nao apagar a pedra).
+        lvl.explode(null, getX(), getY(), getZ(), 3.0f, Level.ExplosionInteraction.BLOCK);
         SymbioteWorldgen.placeCrater(lvl, center, lvl.getRandom());
         // Cápsula redonda viva no centro da cratera, com a linhagem dentro.
         BlockPos capsulePos = center.above(1);
         lvl.setBlock(capsulePos, SymbioteMod.CAPSULE.defaultBlockState(), 3);
         if (lvl.getBlockEntity(capsulePos) instanceof CapsuleBlock.CapsuleBlockEntity capsule)
             capsule.setNewStrain(SymbioteMod.STRAIN_BLACK);
-        lvl.explode(null, getX(), getY(), getZ(), 2.2f, Level.ExplosionInteraction.NONE);
+        lvl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1, getZ(), 40, 1.5, 1.0, 1.5, 0.05);
         lvl.playSound(null, center, SoundEvents.GENERIC_EXPLODE.value(),
                 SoundSource.BLOCKS, 2.0f, 0.7f);
         SymbioteSounds.playAt(lvl, center, SymbioteSounds.TENDRIL_ERUPT, 1.2f, 0.7f);

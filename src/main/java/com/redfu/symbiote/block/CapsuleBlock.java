@@ -129,7 +129,7 @@ public class CapsuleBlock extends Block implements EntityBlock {
 
         /** Item da cápsula com o conteúdo preservado (coleção). */
         public ItemStack toItemStack(Level level) {
-            ItemStack stack = new ItemStack(SymbioteMod.CAPSULE_ITEM);
+            ItemStack stack = new ItemStack(unchosen ? SymbioteMod.METEOR_STONE_ITEM : SymbioteMod.CAPSULE_ITEM);
             CompoundTag tag = saveWithFullMetadata(level.registryAccess());
             tag.remove("x"); tag.remove("y"); tag.remove("z");
             stack.set(DataComponents.BLOCK_ENTITY_DATA,

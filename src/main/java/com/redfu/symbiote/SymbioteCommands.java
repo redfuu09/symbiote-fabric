@@ -119,7 +119,7 @@ final class SymbioteCommands {
                                     StringArgumentType.getString(c, "kind")); return 1; })))
                     .then(Commands.literal("meteor").executes(c -> {
                         ServerPlayer p = c.getSource().getPlayerOrException();
-                        spawnMeteor(p, 30 + p.getRandom().nextInt(30));
+                        spawnMeteor(p, 40 + p.getRandom().nextInt(21));
                         msg(p, "§5Algo está caindo do céu..."); return 1; }))
                     .then(Commands.literal("decree").executes(c -> { decree(c.getSource().getPlayerOrException()); return 1; }))
                     .then(Commands.literal("capsule").then(Commands.argument("strain", StringArgumentType.word())
